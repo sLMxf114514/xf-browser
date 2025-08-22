@@ -39,6 +39,9 @@
             .tab-inactive {
                 @apply bg-white text-gray-700 border-gray-200 hover:bg-gray-100;
             }
+            .quick-access-item {
+                @apply flex flex-col items-center justify-center p-3 rounded-lg hover:bg-gray-100 transition-all cursor-pointer;
+            }
         }
     </style>
     <style>
@@ -181,6 +184,108 @@
         #file-input {
             display: none;
         }
+
+        /* 快速访问样式 */
+        .quick-access-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+        }
+        
+        .quick-access-container {
+            display: flex;
+            padding: 16px;
+            gap: 16px;
+            overflow-x: auto;
+            background-color: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .quick-access-title {
+            font-size: 14px;
+            color: #6b7280;
+            margin: 0;
+            font-weight: 500;
+        }
+        
+        .quick-access-close {
+            color: #6b7280;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .quick-access-close:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .quick-access-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+            font-size: 16px;
+        }
+        
+        .quick-access-name {
+            font-size: 12px;
+            color: #374151;
+            white-space: nowrap;
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+        }
+        
+        /* 搜索引擎选择器样式 */
+        .search-engine-selector {
+            position: absolute;
+            left: 10px;
+            top: 100%;
+            background: white;
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 180px;
+            z-index: 100;
+            display: none;
+        }
+        
+        .search-engine-selector.show {
+            display: block;
+        }
+        
+        .search-engine-item {
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-engine-item:hover {
+            background-color: #f0f2f5;
+        }
+        
+        .search-engine-item.active {
+            background-color: #e8f0fe;
+            color: #165DFF;
+        }
+        
+        .search-engine-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
     </style>
 </head>
 <body class="bg-gray-100">
@@ -236,13 +341,48 @@
                 </button>
                 
                 <div class="relative flex-1 max-w-4xl mx-4">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <i class="fa fa-search text-gray-400"></i>
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center">
+                        <button id="search-engine-btn" class="flex items-center space-x-2 focus:outline-none">
+                            <span id="current-search-engine-icon" class="search-engine-icon" style="background-color: #4285F420; color: #4285F4;">
+                                <i class="fa fa-google"></i>
+                            </span>
+                            <i class="fa fa-chevron-down text-xs text-gray-500"></i>
+                        </button>
+                        <i class="fa fa-search text-gray-400 ml-1"></i>
                     </div>
+                    
+                    <!-- 搜索引擎选择下拉框 -->
+                    <div id="search-engine-selector" class="search-engine-selector">
+                        <div class="search-engine-item active" data-engine="google">
+                            <span class="search-engine-icon" style="background-color: #4285F420; color: #4285F4;">
+                                <i class="fa fa-google"></i>
+                            </span>
+                            <span>Google</span>
+                        </div>
+                        <div class="search-engine-item" data-engine="baidu">
+                            <span class="search-engine-icon" style="background-color: #2319DC20; color: #2319DC;">
+                                <i class="fa fa-search"></i>
+                            </span>
+                            <span>百度</span>
+                        </div>
+                        <div class="search-engine-item" data-engine="bing">
+                            <span class="search-engine-icon" style="background-color: #0066B220; color: #0066B2;">
+                                <i class="fa fa-globe"></i>
+                            </span>
+                            <span>Bing</span>
+                        </div>
+                        <div class="search-engine-item" data-engine="yahoo">
+                            <span class="search-engine-icon" style="background-color: #720E9E20; color: #720E9E;">
+                                <i class="fa fa-yahoo"></i>
+                            </span>
+                            <span>Yahoo</span>
+                        </div>
+                    </div>
+                    
                     <input 
                         type="text" 
                         id="url-input" 
-                        class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
+                        class="block w-full pl-24 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
                         placeholder="输入网址或搜索内容..."
                         value="https://www.example.com"
                     >
@@ -260,6 +400,19 @@
             </div>
         </nav>
 
+        <!-- 快速访问区域 -->
+        <div id="quick-access-section">
+            <div class="quick-access-header py-2">
+                <h3 class="quick-access-title">快速访问</h3>
+                <span id="quick-access-close" class="quick-access-close">
+                    <i class="fa fa-times"></i>
+                </span>
+            </div>
+            <div id="quick-access-container" class="quick-access-container">
+                <!-- 快速访问项将在这里动态生成 -->
+            </div>
+        </div>
+
         <!-- 菜单下拉框 -->
         <div id="menu-dropdown" class="menu-dropdown">
             <div class="menu-item" id="menu-open-file">
@@ -273,6 +426,10 @@
             <div class="menu-item" id="menu-close-tab">
                 <i class="fa fa-times"></i>
                 <span>关闭当前标签页</span>
+            </div>
+            <div class="menu-item" id="menu-toggle-quick-access">
+                <i class="fa fa-th-large"></i>
+                <span id="toggle-quick-access-text">显示快速访问</span>
             </div>
         </div>
 
@@ -305,6 +462,47 @@
         let currentTabId = null;
         let nextTabId = 1;
         const homeUrl = 'https://www.example.com';
+        let quickAccessVisible = true;
+        let currentSearchEngine = 'google';
+        
+        // 搜索引擎配置
+        const searchEngines = {
+            google: {
+                name: 'Google',
+                url: 'https://www.google.com/search?q=',
+                icon: '<i class="fa fa-google"></i>',
+                color: '#4285F4'
+            },
+            baidu: {
+                name: '百度',
+                url: 'https://www.baidu.com/s?wd=',
+                icon: '<i class="fa fa-search"></i>',
+                color: '#2319DC'
+            },
+            bing: {
+                name: 'Bing',
+                url: 'https://www.bing.com/search?q=',
+                icon: '<i class="fa fa-globe"></i>',
+                color: '#0066B2'
+            },
+            yahoo: {
+                name: 'Yahoo',
+                url: 'https://search.yahoo.com/search?p=',
+                icon: '<i class="fa fa-yahoo"></i>',
+                color: '#720E9E'
+            }
+        };
+        
+        // 快速访问网站列表
+        const quickAccessSites = [
+            { name: 'digdig', url: 'digdig.io',icon:'<i class="fa fa-globe"></i>' },
+            { name: 'florr', url: 'florr.io',icon:'<i class="fa fa-globe"></i>' },
+            { name: 'zorr', url: 'zorr.pro',icon:'<i class="fa fa-globe"></i>' },
+            { name: '洛谷', url: 'https://luogu.com.cn',icon:'<i class="fa fa-globe"></i>' },
+            { name: 'kirka', url: 'kirka.io',icon:'<i class="fa fa-globe"></i>' },
+            { name: 'bloxd', url: 'bloxd.io',icon:'<i class="fa fa-globe"></i>' },
+            { name: 'B站', url: 'https://www.bilibili.com',icon:'<i class="fa fa-globe"></i>' }
+        ];
         
         // 获取DOM元素
         const tabsContainer = document.getElementById('tabs-container');
@@ -327,6 +525,84 @@
         const menuOpenFile = document.getElementById('menu-open-file');
         const menuOpenNewTab = document.getElementById('menu-open-new-tab');
         const menuCloseTab = document.getElementById('menu-close-tab');
+        const quickAccessSection = document.getElementById('quick-access-section');
+        const quickAccessContainer = document.getElementById('quick-access-container');
+        const quickAccessClose = document.getElementById('quick-access-close');
+        const menuToggleQuickAccess = document.getElementById('menu-toggle-quick-access');
+        const toggleQuickAccessText = document.getElementById('toggle-quick-access-text');
+        const searchEngineBtn = document.getElementById('search-engine-btn');
+        const searchEngineSelector = document.getElementById('search-engine-selector');
+        const currentSearchEngineIcon = document.getElementById('current-search-engine-icon');
+        
+        // 初始化快速访问
+        function initQuickAccess() {
+            // 清空容器
+            quickAccessContainer.innerHTML = '';
+            
+            // 添加快速访问项
+            quickAccessSites.forEach(site => {
+                const item = document.createElement('div');
+                item.className = 'quick-access-item';
+                item.innerHTML = `
+                    <div class="quick-access-icon" style="background-color: ${site.color}20; color: ${site.color}">
+                        ${site.icon}
+                    </div>
+                    <div class="quick-access-name">${site.name}</div>
+                `;
+                
+                // 添加点击事件
+                item.addEventListener('click', () => {
+                    createTab(site.url, true, false);
+                });
+                
+                quickAccessContainer.appendChild(item);
+            });
+            
+            // 更新显示状态
+            updateQuickAccessVisibility();
+        }
+        
+        // 切换快速访问显示状态
+        function toggleQuickAccess() {
+            quickAccessVisible = !quickAccessVisible;
+            updateQuickAccessVisibility();
+        }
+        
+        // 更新快速访问显示状态
+        function updateQuickAccessVisibility() {
+            if (quickAccessVisible) {
+                quickAccessSection.classList.remove('hidden');
+                toggleQuickAccessText.textContent = '隐藏快速访问';
+            } else {
+                quickAccessSection.classList.add('hidden');
+                toggleQuickAccessText.textContent = '显示快速访问';
+            }
+        }
+        
+        // 设置当前搜索引擎
+        function setSearchEngine(engineId) {
+            if (!searchEngines[engineId]) return;
+            
+            currentSearchEngine = engineId;
+            const engine = searchEngines[engineId];
+            
+            // 更新搜索引擎图标
+            currentSearchEngineIcon.innerHTML = engine.icon;
+            currentSearchEngineIcon.style.backgroundColor = `${engine.color}20`;
+            currentSearchEngineIcon.style.color = engine.color;
+            
+            // 更新下拉框选中状态
+            document.querySelectorAll('.search-engine-item').forEach(item => {
+                if (item.dataset.engine === engineId) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            
+            // 关闭下拉框
+            searchEngineSelector.classList.remove('show');
+        }
         
         // 创建新标签页
         function createTab(url = homeUrl, activate = true, isLocalFile = false) {
@@ -343,7 +619,7 @@
             let initialTitle = '加载中...';
             
             if (isLocalFile) {
-                faviconUrl = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzY2NiIgZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMC00LjQ4LTEwLTEwLTEwem0wIDE4Yy00LjQxIDAtOC0zLjU5LTgtOHYzYzAgMS4xLjkwIDIgMiAyaDV2Mkg3Yy0xLjExIDAtMi0uOS0yLTJWNmMyIDAgNCAyIDQgNHYxMGMwIDEuMS45IDIgMiAyaDUuOTZ2LTIuMDRMMTcgMTZoLTZWNmgyYzEuMSAwIDIgLjkgMiAydjEwbTggLThjMCA0LjQxLTMuNTkgOC04IDhTMgAxNi40MSAyIDEyVjZjNC40MSAwIDggMy41OSA4IDh6Ii8+PC9zdmc+';
+                faviconUrl = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzY2NiIgZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMC00LjQ4LTEwLTEwLTEwem0wIDE4Yy00LjQxIDAtOC0zLjU5LTgtOHYzYzAgMS4xLjkwIDIgMiAyaDV2Mkg3Yy0xLjExIDAtMi0uOS0yLTJWNmMyIDAgNCAyIDQgNHYxMGMwIDEuMS45IDIgMiAyaDUuOTZ2LTIuMDRMMTcgMTZoLTZWNmgyYzEuMSAwIDIgLjkgMiAydjEwbTggLThjMCA0LjQxLTMuNTkgOC04IDhTMiAxNi40MSAyIDEyVjZjNC40MSAwIDggMy41OSA4IDh6Ii8+PC9zdmc+';
                 initialTitle = '本地文件';
             } else if (url) {
                 try {
@@ -662,6 +938,19 @@
                 }
                 
                 urlInput.value = displayUrl;
+                
+                // 控制快速访问显示
+                const shouldShowQuickAccess = currentUrl === homeUrl || currentUrl === 'about:blank';
+                if (shouldShowQuickAccess) {
+                    quickAccessSection.classList.remove('hidden');
+                } else {
+                    quickAccessSection.classList.add('hidden');
+                }
+                
+                // 应用用户的显示偏好
+                if (!quickAccessVisible) {
+                    quickAccessSection.classList.add('hidden');
+                }
             } catch (e) {
                 // 跨域访问时可能会出错
                 console.log('无法获取iframe URL:', e);
@@ -685,8 +974,9 @@
                 if (url.includes('.') && !url.includes(' ')) {
                     url = 'https://' + url;
                 } else {
-                    // 否则当作搜索词处理
-                    url = 'https://www.google.com/search?q=' + encodeURIComponent(url);
+                    // 否则使用当前搜索引擎进行搜索
+                    const engine = searchEngines[currentSearchEngine];
+                    url = engine.url + encodeURIComponent(url);
                 }
             }
             
@@ -717,6 +1007,7 @@
         
         // 初始化第一个标签页
         function init() {
+            initQuickAccess();
             createTab(homeUrl);
             
             // 窗口大小改变时调整当前iframe
@@ -807,6 +1098,7 @@
         // 点击页面其他地方关闭菜单
         document.addEventListener('click', () => {
             menuDropdown.classList.remove('show');
+            searchEngineSelector.classList.remove('show');
         });
         
         // 菜单点击事件
@@ -820,6 +1112,32 @@
         menuCloseTab.addEventListener('click', () => {
             if (currentTabId) closeTab(currentTabId);
             menuDropdown.classList.remove('show');
+        });
+        menuToggleQuickAccess.addEventListener('click', () => {
+            toggleQuickAccess();
+            menuDropdown.classList.remove('show');
+        });
+        
+        // 快速访问关闭按钮事件
+        quickAccessClose.addEventListener('click', toggleQuickAccess);
+        
+        // 搜索引擎按钮事件
+        searchEngineBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            searchEngineSelector.classList.toggle('show');
+        });
+        
+        // 搜索引擎选择事件
+        document.querySelectorAll('.search-engine-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setSearchEngine(item.dataset.engine);
+            });
+        });
+        
+        // 搜索引擎选择器点击事件
+        searchEngineSelector.addEventListener('click', (e) => {
+            e.stopPropagation();
         });
         
         // 打开文件按钮事件
